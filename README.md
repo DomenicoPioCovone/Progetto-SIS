@@ -157,7 +157,7 @@ flowchart LR
     P2 -.->|"DF6: Log Permit/Deny (403)"| DS2
 ```
 
-### Analisi STRIDE e Valutazione Rischio FITNESS ($R = P(T) \times I(A)$)
+### Analisi STRIDE e Valutazione Rischio ($R = P(T) \times I(A)$)
 
 | Categoria STRIDE | Minaccia Principale | $R_{in}$ | Contromisura Adottata | $R_{res}$ |
 | :--- | :--- | :---: | :--- | :---: |
