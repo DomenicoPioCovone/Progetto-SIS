@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.id }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('tickets_list') }}">&larr; Torna all'elenco ticket</a></p>
+
+<section class="card">
+  <div class="toolbar">
+    <h1>#{{ ticket.id }} — {{ ticket.title }}</h1>
+    <span class="badge badge-{{ ticket.status }}">{{ ticket.status }}</span>
+  </div>
+  <p class="muted">
+    Azienda: <strong>{{ ticket.company.name }}</strong> |
+    Reparto: <strong>{{ ticket.department.name }}</strong> |
+    Aperto da: <strong>{{ ticket.creator.display_name }}</strong> |
+    Assegnato a: <strong>{{ ticket.assigned_tech.display_name if ticket.assigned_tech else 'Non assegnato' }}</strong>
+  </p>
+  <p class="comment-body">{{ ticket.description }}</p>
+
+  <div class="actions-row">
+    {% if perms.can_take_charge %}
+    <form method="post" action="{{ url_for('ticket_take_charge', ticket_id=ticket.id) }}">
+      {{ action_form.hidden_tag() }}
+      <button type="submit" class="btn">Prendi in Carico</button>
+    </form>
+    {% endif %}
+
+    {% if perms.can_close %}
+    <form method="post" action="{{ url_for('ticket_close', ticket_id=ticket.id) }}">
+      {{ action_form.hidden_tag() }}
+      <button type="submit" class="btn btn-danger">Chiudi Ticket</button>
+    </form>
+    {% elif ticket.status != 'CLOSED' and current_user.role != 'CLIENT' %}
+    <p class="muted">Per chiudere: prendi in carico e inserisci almeno un commento di risoluzione.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if perms.can_route %}
+<section class="card">
+  <h2>Smistamento Reparto Interno</h2>
+  <form method="post" action="{{ url_for('ticket_route', ticket_id=ticket.id) }}">
+    {{ route_form.hidden_tag() }}
+    <label for="department_id">{{ route_form.department_id.label.text }}</label>
+    {{ route_form.department_id(id="department_id") }}
+    <button type="submit" class="btn btn-secondary">Smista Reparto</button>
+  </form>
+</section>
+{% endif %}
+
+{% if perms.can_edit %}
+<section class="card">
+  <h2>Modifica Ticket (Solo Creatore)</h2>
+  <form method="post" action="{{ url_for('ticket_edit', ticket_id=ticket.id) }}">
+    {{ edit_form.hidden_tag() }}
+    <label for="edit_title">{{ edit_form.title.label.text }}</label>
+    {{ edit_form.title(id="edit_title") }}
+    <label for="edit_desc">{{ edit_form.description.label.text }}</label>
+    {{ edit_form.description(id="edit_desc") }}
+    <button type="submit" class="btn">Salva Modifiche</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Storico Commenti</h2>
+  {% if ticket.comments %}
+    {% for c in ticket.comments %}
+    <div class="comment-item">
+      <div class="comment-meta">
+        <strong>{{ c.author.display_name }}</strong> ({{ c.author.role }}) —
+        {{ c.created_at.strftime('%d/%m/%Y %H:%M UTC') }}
+      </div>
+      {# Auto-escaping Jinja2 attivo: eventuale <script> viene mostrato come testo puro #}
+      <p class="comment-body">{{ c.body }}</p>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">Nessun commento ancora presente.</p>
+  {% endif %}
+
+  {% if perms.can_comment %}
+  <form method="post" action="{{ url_for('ticket_comment', ticket_id=ticket.id) }}">
+    {{ comment_form.hidden_tag() }}
+    <label for="body">{{ comment_form.body.label.text }}</label>
+    {{ comment_form.body(id="body") }}
+    <button type="submit" class="btn">Invia Commento</button>
+  </form>
+  {% elif ticket.status == 'CLOSED' %}
+    <p class="muted">Ticket chiuso: lo storico è in sola lettura.</p>
+  {% else %}
+    <p class="muted">Visualizzazione in sola lettura (non sei il creatore di questo ticket).</p>
+  {% endif %}
+</section>
+{% endblock %}
