@@ -176,7 +176,8 @@ flowchart LR
 * **Test Funzionali, Sicurezza e Regressione (`pytest`):** **8/8 `PASSED`** — vedi [`docs/evidences/pytest_report.txt`](docs/evidences/pytest_report.txt).
 * **Analisi Statica SAST (`Bandit`):** **0 vulnerabilità** su 982 righe di codice (`High: 0`, `Medium: 0`, `Low: 0`) — vedi [`docs/evidences/bandit_report.txt`](docs/evidences/bandit_report.txt).
 * **Analisi Dipendenze SCA (`pip-audit`):** individuate **2 CVE reali** in `Flask 3.1.0` (`PYSEC-2026-1377` e `PYSEC-2026-2151`), sanate aggiornando a **`Flask 3.1.3`** con esito finale pulito (`No known vulnerabilities found`) — vedi [`pip_audit_before.txt`](docs/evidences/pip_audit_before.txt) e [`pip_audit_after.txt`](docs/evidences/pip_audit_after.txt).
-
+* **Scansione Immagine Docker (`Trivy`):** `0 CRITICAL`; individuate e bonificate **7 CVE `HIGH` risolvibili** nei pacchetti Debian (`openssl`, `libssl3t64`, `libzstd1`) tramite `apt-get upgrade` nel `Dockerfile`, con triage del falso positivo SBOM su `setuptools` (versione reale `84.2.1`) — vedi [`trivy_before_fixable.txt`](docs/evidences/trivy_before_fixable.txt) e [`trivy_after_fixable.txt`](docs/evidences/trivy_after_fixable.txt).
+* **Analisi Dinamica DAST (`OWASP ZAP`):** **`0 FAIL`**, **`63+ PASS`** (verificati a runtime CSP, CSRF, `HttpOnly`/`SameSite`, header anti-clickjacking e isolamento Spectre) — vedi [`zap_report.md`](docs/evidences/zap_report.md) e [`zap_summary.txt`](docs/evidences/zap_summary.txt).
 ### Correzione di Sicurezza con Test di Regressione
 * **Difetto rilevato:** su `POST /tickets/new`, l'invio manipolato di un `department_id` di un'altra azienda veniva bloccato dalla validazione del form con `HTTP 200` senza invocare il PEP/PDP né generare un evento di audit `DENY`.
 * **Fix applicato:** intercettazione esplicita in `app/__init__.py` (`ticket_create`) con delega immediata a `PolicyEnforcementPoint.enforce` → risposta **`HTTP 403 Forbidden`** + log `ACS_CREATE_TICKET: DENY`.
