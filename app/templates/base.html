@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Help Desk Multi-Azienda{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a href="{{ url_for('tickets_list') }}">Help Desk Multi-Azienda</a>
+    {% if current_user %}
+    <div class="user-bar">
+      <span>{{ current_user.display_name }} ({{ current_user.company.name }})</span>
+      <span class="badge badge-role">{{ current_user.role }}</span>
+      {% if current_user.department %}
+      <span class="badge badge-role">{{ current_user.department.name }}</span>
+      {% endif %}
+      <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+        {{ logout_form.hidden_tag() }}
+        <button type="submit" class="btn btn-secondary btn-small">Logout</button>
+      </form>
+    </div>
+    {% endif %}
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="flash flash-{{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

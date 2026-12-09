@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Login — Help Desk{% endblock %}
+{% block content %}
+<section class="card auth-card">
+  <h1>Accesso Piattaforma</h1>
+  <p class="muted">Inserisci le tue credenziali aziendali.</p>
+  <form method="post" action="{{ url_for('login') }}">
+    {{ form.hidden_tag() }}
+    <label for="username">{{ form.username.label.text }}</label>
+    {{ form.username(id="username", autocomplete="username") }}
+    <label for="password">{{ form.password.label.text }}</label>
+    {{ form.password(id="password", autocomplete="current-password") }}
+    <button type="submit" class="btn">Accedi</button>
+  </form>
+</section>
+{% endblock %}

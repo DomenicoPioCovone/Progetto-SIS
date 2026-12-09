@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Ticket — {{ current_user.company.name }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>Ticket — {{ current_user.company.name }}</h1>
+  {% if can_create %}
+    <a href="{{ url_for('ticket_create') }}" class="btn">+ Apri Nuovo Ticket</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="filters">
+    <a class="btn btn-small {{ '' if status_filter else 'btn-secondary' }}" href="{{ url_for('tickets_list') }}">Tutti</a>
+    <a class="btn btn-small {{ 'btn-secondary' if status_filter == 'OPEN' else '' }}" href="{{ url_for('tickets_list', status='OPEN') }}">OPEN</a>
+    <a class="btn btn-small {{ 'btn-secondary' if status_filter == 'IN_PROGRESS' else '' }}" href="{{ url_for('tickets_list', status='IN_PROGRESS') }}">IN_PROGRESS</a>
+    <a class="btn btn-small {{ 'btn-secondary' if status_filter == 'CLOSED' else '' }}" href="{{ url_for('tickets_list', status='CLOSED') }}">CLOSED</a>
+  </div>
+</div>
+
+<section class="card">
+  {% if tickets %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Titolo</th>
+        <th>Reparto</th>
+        <th>Autore</th>
+        <th>Stato</th>
+        <th>Azioni</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tickets %}
+      <tr>
+        <td>#{{ t.id }}</td>
+        <td>{{ t.title }}</td>
+        <td>{{ t.department.name }}</td>
+        <td>{{ t.creator.display_name }}</td>
+        <td><span class="badge badge-{{ t.status }}">{{ t.status }}</span></td>
+        <td><a class="btn btn-small" href="{{ url_for('ticket_detail', ticket_id=t.id) }}">Apri</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="muted">Nessun ticket accessibile trovato.</p>
+  {% endif %}
+</section>
+{% endblock %}

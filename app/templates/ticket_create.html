@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Apri Ticket{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Apri Nuovo Ticket ({{ current_user.company.name }})</h1>
+  <form method="post" action="{{ url_for('ticket_create') }}">
+    {{ form.hidden_tag() }}
+    <label for="title">{{ form.title.label.text }}</label>
+    {{ form.title(id="title") }}
+
+    <label for="department_id">{{ form.department_id.label.text }}</label>
+    {{ form.department_id(id="department_id") }}
+
+    <label for="description">{{ form.description.label.text }}</label>
+    {{ form.description(id="description") }}
+
+    <button type="submit" class="btn">Apri Ticket</button>
+    <a href="{{ url_for('tickets_list') }}" class="btn btn-secondary">Annulla</a>
+  </form>
+</section>
+{% endblock %}
