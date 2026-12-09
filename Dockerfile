@@ -18,7 +18,10 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
-
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && /usr/local/bin/pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
 # Crea utente di sistema non privilegiato (UID 1001) senza shell interattiva
 RUN groupadd --gid 1001 appgroup \
     && useradd --uid 1001 --gid 1001 --shell /usr/sbin/nologin --create-home appuser
