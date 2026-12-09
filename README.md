@@ -1,5 +1,5 @@
 # Help Desk Multi-Azienda — Progetto di Sicurezza dei Sistemi Informatici
-
+![DevSecOps CI](https://github.com/DomenicoPioCovone/Progetto-SIS/actions/workflows/devsecops.yml/badge.svg)
 Piattaforma web di assistenza tecnica condivisa da più aziende (**multi-tenant**), progettata e sviluppata seguendo il ciclo **Microsoft SDL** (modello PDCA), il framework **OWASP Secure Coding Practices** e la tassonomia del rischio **FITNESS**.
 
 ---
