@@ -64,63 +64,11 @@ Progetto sviluppato da un team di **2 studenti** applicando il principio di *Sep
 
 ## 3. Casi d'Uso e Casi di Misuso (Use & Misuse Cases)
 
-```mermaid
-flowchart LR
-    CL(["👤 Cliente"])
-    CT(["👤 Tecnico Aziendale"])
-    DT(["👤 Tecnico di Reparto"])
-    TA1(["🔴 Threat Actor 1<br/>Utente Altra Azienda / Ruolo"])
-    TA2(["🔴 Threat Actor 2<br/>Attaccante XSS"])
-    TA3(["🔴 Threat Actor 3<br/>Attaccante SQLi / Brute-Force"])
+### Use Case Diagram (Notazione UML)
+![Use Case Diagram](docs/diagrams/use_case_diagram.svg)
 
-    subgraph SYS["Help Desk Multi-Azienda"]
-        UC1(("UC1: Login & Logout"))
-        UC2(("UC2: Aprire Ticket"))
-        UC3(("UC3: Elencare / Leggere"))
-        UC4(("UC4: Modificare & Commentare"))
-        UC5(("UC5: Smistare / Prendere in Carico"))
-        UC6(("UC6: Chiudere Ticket"))
-
-        MC1(("MC1: Accesso / Modifica<br/>Cross-Azienda (IDOR)"))
-        MC2(("MC2: Abuso Permessi<br/>Intra-Azienda / Ticket Chiuso"))
-        MC3(("MC3: Iniezione Script<br/>nei Commenti (Stored XSS)"))
-        MC4(("MC4: SQL Injection"))
-        MC5(("MC5: Brute-Force, TOCTOU & CSRF"))
-
-        SUC1(("SUC1: PEP/PDP con company_id<br/>da Sessione (Complete Mediation)"))
-        SUC2(("SUC2: Auto-Escaping Jinja2<br/>& Header CSP"))
-        SUC3(("SUC3: Query Parametrizzate<br/>& Validazione WTForms"))
-        SUC4(("SUC4: Argon2id, Cookie Sicuri,<br/>Timeout 15m, CSRF & Audit"))
-    end
-
-    CL --> UC1 & UC2 & UC3 & UC4 & UC6
-    CT --> UC1 & UC3 & UC4 & UC5 & UC6
-    DT --> UC1 & UC3 & UC4 & UC5 & UC6
-
-    UC1 -. "«include»" .-> SUC4
-    UC1 -. "«include»" .-> SUC3
-    UC2 -. "«include»" .-> SUC1
-    UC3 -. "«include»" .-> SUC1 & SUC3
-    UC4 -. "«include»" .-> SUC1 & SUC2
-    UC5 -. "«include»" .-> SUC1
-    UC6 -. "«include»" .-> SUC1
-
-    TA1 --> MC1 & MC2
-    TA2 --> MC3
-    TA3 --> MC4 & MC5
-
-    MC1 -. "«threat»" .-> UC3 & UC4 & UC6
-    MC2 -. "«threat»" .-> UC4 & UC6
-    MC3 -. "«threat»" .-> UC4
-    MC4 -. "«threat»" .-> UC1 & UC3
-    MC5 -. "«threat»" .-> UC1
-
-    SUC1 -. "«mitigate»" .-> MC1 & MC2
-    SUC2 -. "«mitigate»" .-> MC3
-    SUC3 -. "«mitigate»" .-> MC4
-    SUC4 -. "«mitigate»" .-> MC5
-```
-
+### Misuse Case & Mitigation Diagram
+![Misuse Case Diagram](docs/diagrams/misuse_case_diagram.svg)
 ---
 
 ## 4. Architettura, DFD, ASR e Analisi STRIDE
@@ -133,30 +81,7 @@ L'applicazione è suddivisa in **2 container Docker** su una rete bridge privata
 Applicando **ASR**, sono stati eliminati pannello Admin, upload file, debug mode, porte superflue e JavaScript client-side.
 
 ### Data Flow Diagram (DFD) e Trust Boundaries
-
-```mermaid
-flowchart LR
-    EE["🖥️ Browser Utente<br/>(STRIDE: S, R)"]
-
-    subgraph TB1["🚧 Trust Boundary 1: Client Non Fidato → Container Web"]
-        P1(("⚙️ Auth & Session Manager<br/>(STRIDE: S, T, R, I, D, E)"))
-        P2(("⚙️ Ticket Manager + PEP/PDP<br/>(STRIDE: S, T, R, I, D, E)"))
-    end
-
-    subgraph TB2["🚧 Trust Boundary 2: Rete Privata Docker (internal-net)"]
-        DS1[("🗄️ PostgreSQL<br/>(STRIDE: T, R, I, D)")]
-        DS2[("📜 Audit Log STDOUT<br/>(STRIDE: T, R, I)")]
-    end
-
-    EE -->|"DF1: Login / Cookie / Form + CSRF"| P1
-    EE <-->|"DF2: Richieste Ticket / HTML Escaped + CSP"| P2
-    P1 -->|"Identità verificata (user_id, company_id, role)"| P2
-    P1 <-->|"DF3: Verifica Hash Argon2id (SQL Param.)"| DS1
-    P2 <-->|"DF4: Query filtrate per company_id (SQL Param.)"| DS1
-    P1 -.->|"DF5: Log Login/Logout/Timeout"| DS2
-    P2 -.->|"DF6: Log Permit/Deny (403)"| DS2
-```
-
+![Data Flow Diagram e Trust Boundaries](docs/diagrams/dfd_diagram.svg)
 ### Analisi STRIDE e Valutazione Rischio ($R = P(T) \times I(A)$)
 
 | Categoria STRIDE | Minaccia Principale | $R_{in}$ | Contromisura Adottata | $R_{res}$ |
