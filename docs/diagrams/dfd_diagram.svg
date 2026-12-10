@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="630" viewBox="0 0 1100 630" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="dfd-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+
+  <!-- Sfondo bianco -->
+  <rect width="1100" height="630" fill="#ffffff"/>
+
+  <!-- Titolo -->
+  <text x="550" y="34" text-anchor="middle" font-size="17" font-weight="bold" fill="#111111">Data Flow Diagram (DFD) &amp; Trust Boundaries — Help Desk Multi-Azienda</text>
+
+  <!-- ================= TRUST BOUNDARY 1 (Container Web) ================= -->
+  <rect x="345" y="60" width="315" height="445" rx="8" fill="#fff9f9" stroke="#dc2626" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="358" y="82" font-size="12" font-weight="bold" fill="#b91c1c">Trust Boundary 1: Container Web (Flask)</text>
+  <text x="358" y="97" font-size="10.5" fill="#991b1b">USER 1001 · cap_drop: ALL · read_only · cgroups</text>
+
+  <!-- ================= TRUST BOUNDARY 2 (Rete Privata Docker) ================= -->
+  <rect x="758" y="60" width="314" height="445" rx="8" fill="#fff9f9" stroke="#dc2626" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="771" y="82" font-size="12" font-weight="bold" fill="#b91c1c">Trust Boundary 2: Rete Privata Docker</text>
+  <text x="771" y="97" font-size="10.5" fill="#991b1b">internal-net · Porta 5432 NON esposta sull'host</text>
+
+  <!-- ================= EXTERNAL ENTITY (Rettangolo — Slide 12) ================= -->
+  <rect x="28" y="238" width="164" height="98" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+  <text x="110" y="272" text-anchor="middle" font-size="14" font-weight="bold" fill="#111111">Browser Utente</text>
+  <text x="110" y="292" text-anchor="middle" font-size="11.5" fill="#444444">(Clienti &amp; Tecnici)</text>
+  <text x="110" y="315" text-anchor="middle" font-size="11" font-weight="bold" fill="#b91c1c">STRIDE: S, R</text>
+
+  <!-- ================= PROCESSES / FUNCTIONS (Cerchi — Slide 12) ================= -->
+  <!-- P1 -->
+  <circle cx="502" cy="186" r="70" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+  <text x="502" y="156" text-anchor="middle" font-size="12" font-weight="bold" fill="#555555">1.0</text>
+  <text x="502" y="176" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#111111">Auth &amp; Session</text>
+  <text x="502" y="194" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#111111">Manager</text>
+  <text x="502" y="217" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#b91c1c">S, T, R, I, D, E</text>
+
+  <!-- P2 -->
+  <circle cx="502" cy="408" r="70" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+  <text x="502" y="378" text-anchor="middle" font-size="12" font-weight="bold" fill="#555555">2.0</text>
+  <text x="502" y="398" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#111111">Ticket Manager</text>
+  <text x="502" y="416" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#111111">+ PEP / PDP</text>
+  <text x="502" y="439" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#b91c1c">S, T, R, I, D, E</text>
+
+  <!-- ================= DATA STORES (Due linee parallele — Slide 12) ================= -->
+  <!-- DS1: PostgreSQL -->
+  <g>
+    <rect x="794" y="150" width="246" height="72" fill="#ffffff"/>
+    <line x1="794" y1="150" x2="1040" y2="150" stroke="#111111" stroke-width="2.2"/>
+    <line x1="794" y1="222" x2="1040" y2="222" stroke="#111111" stroke-width="2.2"/>
+    <text x="917" y="175" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#111111">DS1: PostgreSQL</text>
+    <text x="917" y="193" text-anchor="middle" font-size="11.5" fill="#444444">DB Relazionale Multi-Tenant</text>
+    <text x="917" y="212" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#b91c1c">STRIDE: T, R, I, D</text>
+  </g>
+
+  <!-- DS2: Audit Log -->
+  <g>
+    <rect x="794" y="372" width="246" height="72" fill="#ffffff"/>
+    <line x1="794" y1="372" x2="1040" y2="372" stroke="#111111" stroke-width="2.2"/>
+    <line x1="794" y1="444" x2="1040" y2="444" stroke="#111111" stroke-width="2.2"/>
+    <text x="917" y="397" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#111111">DS2: Audit Log STDOUT</text>
+    <text x="917" y="415" text-anchor="middle" font-size="11.5" fill="#444444">Log JSON + Catena SHA-256</text>
+    <text x="917" y="434" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#b91c1c">STRIDE: T, R, I</text>
+  </g>
+
+  <!-- ================= DATA FLOWS (Frecce etichettate) ================= -->
+  <!-- DF1: Browser -> P1 -->
+  <path d="M 192 260 Q 275 186 429 186" fill="none" stroke="#222222" stroke-width="1.6" marker-end="url(#dfd-arrow)"/>
+  <rect x="200" y="160" width="142" height="32" rx="4" fill="#ffffff"/>
+  <text x="271" y="173" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#111111">DF1: Login / Cookie</text>
+  <text x="271" y="187" text-anchor="middle" font-size="10.5" fill="#444444">Form + Token CSRF</text>
+
+  <!-- DF2: Browser <-> P2 -->
+  <path d="M 192 314 Q 275 408 429 408" fill="none" stroke="#222222" stroke-width="1.6" marker-start="url(#dfd-arrow)" marker-end="url(#dfd-arrow)"/>
+  <rect x="196" y="395" width="146" height="32" rx="4" fill="#ffffff"/>
+  <text x="269" y="408" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#111111">DF2: Richieste Ticket</text>
+  <text x="269" y="422" text-anchor="middle" font-size="10.5" fill="#444444">HTML Escaped + CSP</text>
+
+  <!-- Flusso interno P1 -> P2 -->
+  <line x1="502" y1="256" x2="502" y2="335" stroke="#222222" stroke-width="1.6" marker-end="url(#dfd-arrow)"/>
+  <rect x="415" y="276" width="174" height="32" rx="4" fill="#fff9f9"/>
+  <text x="502" y="290" text-anchor="middle" font-size="11" font-weight="bold" fill="#111111">Identità verificata</text>
+  <text x="502" y="304" text-anchor="middle" font-size="10.5" fill="#444444">(user_id, company_id, role)</text>
+
+  <!-- DF3: P1 <-> DS1 -->
+  <line x1="574" y1="186" x2="790" y2="186" stroke="#222222" stroke-width="1.6" marker-start="url(#dfd-arrow)" marker-end="url(#dfd-arrow)"/>
+  <rect x="612" y="150" width="144" height="30" rx="4" fill="#ffffff"/>
+  <text x="684" y="163" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#111111">DF3: Verifica Argon2id</text>
+  <text x="684" y="176" text-anchor="middle" font-size="10.5" fill="#444444">SQL Parametrizzato</text>
+
+  <!-- DF6: P2 -> DS2 -->
+  <line x1="574" y1="408" x2="790" y2="408" stroke="#222222" stroke-width="1.6" marker-end="url(#dfd-arrow)"/>
+  <rect x="612" y="414" width="144" height="30" rx="4" fill="#ffffff"/>
+  <text x="684" y="427" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#111111">DF6: Audit Permit/Deny</text>
+  <text x="684" y="440" text-anchor="middle" font-size="10.5" fill="#444444">Eventi 403 &amp; Chiusure</text>
+
+  <!-- DF4: P2 <-> DS1 (diagonale) -->
+  <line x1="560" y1="366" x2="792" y2="210" stroke="#222222" stroke-width="1.6" marker-start="url(#dfd-arrow)" marker-end="url(#dfd-arrow)"/>
+  <rect x="626" y="242" width="134" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.8"/>
+  <text x="693" y="255" text-anchor="middle" font-size="11" font-weight="bold" fill="#111111">DF4: Query Filtrate</text>
+  <text x="693" y="268" text-anchor="middle" font-size="10" fill="#444444">WHERE company_id = ?</text>
+
+  <!-- DF5: P1 -> DS2 (diagonale) -->
+  <line x1="560" y1="228" x2="792" y2="386" stroke="#222222" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#dfd-arrow)"/>
+  <rect x="626" y="324" width="134" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.8"/>
+  <text x="693" y="337" text-anchor="middle" font-size="11" font-weight="bold" fill="#111111">DF5: Log Auth</text>
+  <text x="693" y="350" text-anchor="middle" font-size="10" fill="#444444">Login / Logout / Timeout</text>
+
+  <!-- ================= LEGENDA (Notazione Slide 12) ================= -->
+  <rect x="28" y="528" width="1044" height="80" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="48" y="550" font-size="12" font-weight="bold" fill="#334155">Legenda (Notazione DFD del Corso):</text>
+
+  <!-- Simbolo 1: Function -->
+  <circle cx="72" cy="580" r="14" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+  <text x="96" y="584" font-size="12" fill="#111111">Function / Process</text>
+
+  <!-- Simbolo 2: File/Database -->
+  <line x1="238" y1="572" x2="286" y2="572" stroke="#111111" stroke-width="1.8"/>
+  <line x1="238" y1="588" x2="286" y2="588" stroke="#111111" stroke-width="1.8"/>
+  <text x="298" y="584" font-size="12" fill="#111111">File / Database</text>
+
+  <!-- Simbolo 3: Input/Output -->
+  <rect x="422" y="568" width="44" height="24" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+  <text x="478" y="584" font-size="12" fill="#111111">Input / Output (External Entity)</text>
+
+  <!-- Simbolo 4: Flow -->
+  <path d="M 690 584 Q 714 570 738 584" fill="none" stroke="#111111" stroke-width="1.6" marker-end="url(#dfd-arrow)"/>
+  <text x="750" y="584" font-size="12" fill="#111111">Data Flow</text>
+
+  <!-- Simbolo 5: Trust Boundary -->
+  <line x1="846" y1="580" x2="898" y2="580" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="908" y="584" font-size="12" font-weight="bold" fill="#b91c1c">Trust Boundary</text>
+</svg>
