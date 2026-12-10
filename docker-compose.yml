@@ -13,6 +13,9 @@ services:
       - pg_data:/var/lib/postgresql/data
     networks:
       - internal-net
+    mem_limit: 512m
+    cpus: "0.50"
+    pids_limit: 100
     # Porta 5432 NON esposta sull'host: isolamento di rete
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
@@ -42,6 +45,15 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+    mem_limit: 256m
+    cpus: "0.50"
+    pids_limit: 100
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/login', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
 
 networks:
   internal-net:

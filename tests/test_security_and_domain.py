@@ -233,3 +233,27 @@ def test_tc_reg_01_regression_cross_tenant_department_on_ticket_create(app, clie
         },
     )
     assert resp.status_code == 403
+
+    assert resp.status_code == 403
+def test_tc_sec_07_audit_log_sha256_hash_chain_tamper_detection():
+    """Verifica integrità della catena SHA-256 dei log e rilevamento manomissioni."""
+    import copy
+    from app.audit import log_security_event, verify_audit_chain
+
+    e1 = log_security_event("AUTH_LOGIN", "PERMIT", user_id=1, company_id=1, role="CLIENT")
+    e2 = log_security_event("ACS_READ_TICKET", "DENY", user_id=1, company_id=1, resource="ticket:99")
+    e3 = log_security_event("ACS_CLOSE_TICKET", "PERMIT", user_id=1, company_id=1, resource="ticket:1")
+
+    chain = [e1, e2, e3]
+    assert len(e1["entry_hash"]) == 64
+    assert e2["prev_hash"] == e1["entry_hash"]
+    assert e3["prev_hash"] == e2["entry_hash"]
+    assert verify_audit_chain(chain) is True
+
+    # Manomissione di un campo (es. un attaccante prova a cambiare DENY in PERMIT)
+    tampered = copy.deepcopy(chain)
+    tampered[1]["decision"] = "PERMIT"
+    assert verify_audit_chain(tampered) is False
+
+    # Cancellazione della riga centrale dalla sequenza
+    assert verify_audit_chain([e1, e3]) is False
