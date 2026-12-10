@@ -38,78 +38,78 @@ def seed_database() -> None:
     if db.session.execute(select(Company)).first() is not None:
         return
 
-    # 1. Aziende
-    alpha = Company(name="Azienda Alpha")
-    beta = Company(name="Azienda Beta")
-    db.session.add_all([alpha, beta])
+    # 1. Aziende (Tenant isolati)
+    neapolis = Company(name="Neapolis Logistic")
+    medtech = Company(name="Vesuvio MedTech")
+    db.session.add_all([neapolis, medtech])
     db.session.flush()
 
     # 2. Reparti interni per azienda
-    alpha_reti = Department(company_id=alpha.id, name="Reti & Infrastruttura")
-    alpha_app = Department(company_id=alpha.id, name="Applicativi Gestionali")
-    beta_sys = Department(company_id=beta.id, name="Sistemi & Server")
-    beta_sup = Department(company_id=beta.id, name="Supporto Postazioni")
-    db.session.add_all([alpha_reti, alpha_app, beta_sys, beta_sup])
+    neapolis_cloud = Department(company_id=neapolis.id, name="Infrastruttura Cloud")
+    neapolis_log = Department(company_id=neapolis.id, name="Logistica & Magazzino IT")
+    medtech_sec = Department(company_id=medtech.id, name="Sicurezza & Dispositivi")
+    medtech_sup = Department(company_id=medtech.id, name="Supporto Clinico IT")
+    db.session.add_all([neapolis_cloud, neapolis_log, medtech_sec, medtech_sup])
     db.session.flush()
 
     # 3. Utenti sintetici (ogni password riceve un salt individuale da Argon2id)
     users = [
         User(
-            company_id=alpha.id,
-            username="cliente_alpha1",
-            display_name="Mario Rossi",
+            company_id=neapolis.id,
+            username="d.covone",
+            display_name="Domenico Pio Covone",
             password_hash=hash_password(demo_password),
             role=ROLE_CLIENT,
         ),
         User(
-            company_id=alpha.id,
-            username="cliente_alpha2",
-            display_name="Giulia Bianchi",
+            company_id=neapolis.id,
+            username="m.esposito",
+            display_name="Martina Esposito",
             password_hash=hash_password(demo_password),
             role=ROLE_CLIENT,
         ),
         User(
-            company_id=alpha.id,
-            username="tecnico_alpha",
-            display_name="Luca Verdi",
+            company_id=neapolis.id,
+            username="tech.neapolis",
+            display_name="Salvatore Prevete",
             password_hash=hash_password(demo_password),
             role=ROLE_COMPANY_TECH,
         ),
         User(
-            company_id=alpha.id,
-            department_id=alpha_reti.id,
-            username="reparto_alpha_reti",
-            display_name="Sara Neri",
+            company_id=neapolis.id,
+            department_id=neapolis_cloud.id,
+            username="cloud.neapolis",
+            display_name="Chiara De Luca",
             password_hash=hash_password(demo_password),
             role=ROLE_DEPT_TECH,
         ),
         User(
-            company_id=alpha.id,
-            department_id=alpha_app.id,
-            username="reparto_alpha_app",
-            display_name="Paolo Gialli",
+            company_id=neapolis.id,
+            department_id=neapolis_log.id,
+            username="logistica.neapolis",
+            display_name="Antonio Russo",
             password_hash=hash_password(demo_password),
             role=ROLE_DEPT_TECH,
         ),
         User(
-            company_id=beta.id,
-            username="cliente_beta1",
-            display_name="Marco Blu",
+            company_id=medtech.id,
+            username="l.ferrara",
+            display_name="Lorenzo Ferrara",
             password_hash=hash_password(demo_password),
             role=ROLE_CLIENT,
         ),
         User(
-            company_id=beta.id,
-            username="tecnico_beta",
-            display_name="Anna Viola",
+            company_id=medtech.id,
+            username="tech.medtech",
+            display_name="Elena Romano",
             password_hash=hash_password(demo_password),
             role=ROLE_COMPANY_TECH,
         ),
         User(
-            company_id=beta.id,
-            department_id=beta_sys.id,
-            username="reparto_beta_sys",
-            display_name="Franco Grigio",
+            company_id=medtech.id,
+            department_id=medtech_sec.id,
+            username="sec.medtech",
+            display_name="Gennaro Conti",
             password_hash=hash_password(demo_password),
             role=ROLE_DEPT_TECH,
         ),
@@ -119,29 +119,29 @@ def seed_database() -> None:
 
     by_name = {u.username: u for u in users}
 
-    # 4. Ticket iniziali per test immediati e demo
+    # 4. Ticket iniziali realistici per test e demo
     t1 = Ticket(
-        company_id=alpha.id,
-        creator_id=by_name["cliente_alpha1"].id,
-        department_id=alpha_reti.id,
-        title="VPN aziendale lenta da sede remota",
-        description="Da questa mattina la connessione VPN verso il server interno cade ogni 10 minuti.",
+        company_id=neapolis.id,
+        creator_id=by_name["d.covone"].id,
+        department_id=neapolis_cloud.id,
+        title="Errore sincronizzazione lettori barcode",
+        description="Da questa mattina i terminali portatili del magazzino centrale perdono la sincronizzazione con il gateway cloud ogni 10 minuti.",
         status=STATUS_OPEN,
     )
     t2 = Ticket(
-        company_id=alpha.id,
-        creator_id=by_name["cliente_alpha2"].id,
-        department_id=alpha_app.id,
-        title="Errore esportazione fatture mensili",
-        description="Il gestionale restituisce timeout quando esporto il riepilogo del trimestre.",
+        company_id=neapolis.id,
+        creator_id=by_name["m.esposito"].id,
+        department_id=neapolis_log.id,
+        title="Timeout generazione bolle di spedizione",
+        description="Il portale logistico restituisce timeout durante l'esportazione massiva delle bolle di consegna giornaliere.",
         status=STATUS_OPEN,
     )
     t3 = Ticket(
-        company_id=beta.id,
-        creator_id=by_name["cliente_beta1"].id,
-        department_id=beta_sys.id,
-        title="Aggiornamento certificato server Beta",
-        description="Richiesta verifica scadenza certificato interno sul server di staging Beta.",
+        company_id=medtech.id,
+        creator_id=by_name["l.ferrara"].id,
+        department_id=medtech_sec.id,
+        title="Rinnovo certificato portale clinico",
+        description="Richiesta verifica e rinnovo del certificato TLS interno sul portale diagnostico Vesuvio MedTech.",
         status=STATUS_OPEN,
     )
     db.session.add_all([t1, t2, t3])
@@ -150,8 +150,8 @@ def seed_database() -> None:
     db.session.add(
         Comment(
             ticket_id=t1.id,
-            author_id=by_name["cliente_alpha1"].id,
-            body="Allego nota: il problema si verifica sia da fibra sia da hotspot.",
+            author_id=by_name["d.covone"].id,
+            body="Allego nota operativa: il problema si verifica sia sulla rete Wi-Fi di magazzino sia in 5G.",
         )
     )
     db.session.commit()

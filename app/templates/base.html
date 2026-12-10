@@ -3,22 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Help Desk Multi-Azienda{% endblock %}</title>
+  <title>{% block title %}ParthenopeDesk — Help Desk Multi-Azienda{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="topbar">
-    <a href="{{ url_for('tickets_list') }}">Help Desk Multi-Azienda</a>
+    <a href="{{ url_for('tickets_list') }}" class="brand">
+      <span class="brand-mark">PD</span>
+      <span class="brand-text">
+        <span class="brand-name">ParthenopeDesk</span>
+        <span class="brand-sub">Secure Multi-Tenant Help Desk</span>
+      </span>
+    </a>
     {% if current_user %}
     <div class="user-bar">
-      <span>{{ current_user.display_name }} ({{ current_user.company.name }})</span>
+      <div class="user-meta">
+        <strong>{{ current_user.display_name }}</strong>
+        <span class="user-company">{{ current_user.company.name }}</span>
+      </div>
       <span class="badge badge-role">{{ current_user.role }}</span>
       {% if current_user.department %}
-      <span class="badge badge-role">{{ current_user.department.name }}</span>
+      <span class="badge badge-dept">{{ current_user.department.name }}</span>
       {% endif %}
       <form method="post" action="{{ url_for('logout') }}" class="inline-form">
         {{ logout_form.hidden_tag() }}
-        <button type="submit" class="btn btn-secondary btn-small">Logout</button>
+        <button type="submit" class="btn btn-secondary btn-small">Esci</button>
       </form>
     </div>
     {% endif %}
@@ -32,5 +41,9 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
+
+  <footer class="site-footer">
+    <p><strong>ParthenopeDesk</strong> · Progetto DevSecOps — Domenico Pio Covone &amp; Salvatore Prevete</p>
+  </footer>
 </body>
 </html>

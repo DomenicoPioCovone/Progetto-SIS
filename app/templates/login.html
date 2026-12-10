@@ -1,16 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Login — Help Desk{% endblock %}
+{% block title %}Accesso — ParthenopeDesk{% endblock %}
 {% block content %}
 <section class="card auth-card">
-  <h1>Accesso Piattaforma</h1>
-  <p class="muted">Inserisci le tue credenziali aziendali.</p>
+  <div class="auth-header">
+    <span class="auth-pill">Area Riservata Multi-Tenant</span>
+    <h1>Accedi a ParthenopeDesk</h1>
+    <p class="muted">Inserisci le credenziali aziendali per gestire le richieste di assistenza del tuo tenant.</p>
+  </div>
   <form method="post" action="{{ url_for('login') }}">
     {{ form.hidden_tag() }}
     <label for="username">{{ form.username.label.text }}</label>
-    {{ form.username(id="username", autocomplete="username") }}
+    {{ form.username(id="username", autocomplete="username", placeholder="es. d.covone") }}
     <label for="password">{{ form.password.label.text }}</label>
-    {{ form.password(id="password", autocomplete="current-password") }}
-    <button type="submit" class="btn">Accedi</button>
+    {{ form.password(id="password", autocomplete="current-password", placeholder="••••••••••••") }}
+    <button type="submit" class="btn btn-full">Accedi alla piattaforma</button>
   </form>
+  <p class="auth-note">Sessione protetta con Argon2id, CSRF e timeout automatico di inattività (15 min).</p>
 </section>
 {% endblock %}

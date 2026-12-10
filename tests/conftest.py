@@ -6,7 +6,7 @@ import pytest
 # Variabili fittizie impostate prima di importare app (così i test non dipendono dal file .env reale)
 os.environ.setdefault("SECRET_KEY", "test-only-secret-key-not-for-production-0123456789abcdef")
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
-os.environ.setdefault("DEMO_DEFAULT_PASSWORD", "TestSicura2026!")
+os.environ.setdefault("DEMO_DEFAULT_PASSWORD", "ParthenopeTest2026!")
 
 from app import create_app  # noqa: E402
 from app.auth_service import login_rate_limiter  # noqa: E402
@@ -48,7 +48,7 @@ def extract_csrf(html: str) -> str:
     return match.group(1)
 
 
-def login_as(client, username: str, password: str = "TestSicura2026!"):
+def login_as(client, username: str, password: str = "ParthenopeTest2026!"):
     resp_get = client.get("/login")
     token = extract_csrf(resp_get.get_data(as_text=True))
     return client.post(

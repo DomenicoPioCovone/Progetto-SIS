@@ -14,4 +14,4 @@ tests/test_security_and_domain.py::test_tc_sec_06_csrf_protection_enforced PASSE
 tests/test_security_and_domain.py::test_tc_reg_01_regression_cross_tenant_department_on_ticket_create PASSED [ 88%]
 tests/test_security_and_domain.py::test_tc_sec_07_audit_log_sha256_hash_chain_tamper_detection PASSED [100%]
 
-============================== 9 passed in 5.50s ===============================
+============================== 9 passed in 5.61s ===============================

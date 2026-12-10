@@ -6,10 +6,10 @@ Piattaforma web di assistenza tecnica condivisa da più aziende (**multi-tenant*
 
 ## 1. Preparazione del Gruppo e Governance SDL
 
-Progetto sviluppato da un team di **2 studenti** applicando il principio di *Separation of Duties* (nessuna modifica di sicurezza arriva sul branch principale senza *Peer Code Review* incrociata):
-
-* **Studente 1 (Security Architect & Backend Lead):** Specifica requisiti MoSCoW, Use/Misuse Cases, DFD/STRIDE, motore autorizzativo centralizzato PEP/PDP (`app/policy_engine.py`), autenticazione Argon2id/sessioni, logica ticket e Audit Logging.
-* **Studente 2 (DevSecOps, DB & QA Lead):** Schema PostgreSQL e dati sintetici (`app/seed.py`), interfaccia HTML5/CSS3/Jinja2, containerizzazione hardened Docker/Compose, suite `pytest` (inclusi test di regressione), scansioni `Bandit`/`pip-audit` e procedura di Incident Response.
+Progetto sviluppato da un team di **2 studenti** :
+* **(Studenti: Domenico Pio Covone & Salvatore Prevete)**
+* **(Security Architect & Backend Lead):** Specifica requisiti MoSCoW, Use/Misuse Cases, DFD/STRIDE, motore autorizzativo centralizzato PEP/PDP (`app/policy_engine.py`), autenticazione Argon2id/sessioni, logica ticket e Audit Logging.
+* **(DevSecOps, DB & QA Lead):** Schema PostgreSQL e dati sintetici (`app/seed.py`), interfaccia HTML5/CSS3/Jinja2, containerizzazione hardened Docker/Compose, suite `pytest` (inclusi test di regressione), scansioni `Bandit`/`pip-audit` e procedura di Incident Response.
 
 ### Bug Bar (Criteri di Blocco per la Final Security Review)
 * **Critical / High (Bloccanti):** accesso/modifica cross-tenant (IDOR), XSS eseguibile, SQL Injection, credenziali hardcoded o nei log, assenza CSRF, container `root`/`--privileged`, warning Bandit High o CVE note in `pip-audit`.

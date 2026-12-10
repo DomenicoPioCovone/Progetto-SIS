@@ -1,35 +1,36 @@
+import copy
 from datetime import timedelta
 from sqlalchemy import select
 
+from app.audit import log_security_event, verify_audit_chain
 from app.auth_service import hash_password
-from app.models import Department, STATUS_CLOSED, Ticket, User, UserSession, db, utc_now
+from app.models import Department, STATUS_CLOSED, Ticket, UserSession, db, utc_now
 from tests.conftest import extract_csrf, login_as
 
 
 def test_tc_func_01_legitimate_ticket_lifecycle(app, client):
     """TC-FUNC-01: Flusso legittimo completo (apertura -> presa in carico -> smistamento -> commento -> chiusura)."""
-    # 1. Cliente Alpha apre un nuovo ticket
-    resp = login_as(client, "cliente_alpha1")
+    # 1. Cliente Neapolis Logistic apre un nuovo ticket
+    resp = login_as(client, "d.covone")
     assert resp.status_code == 200
-    assert "Azienda Alpha" in resp.get_data(as_text=True)
+    assert "Neapolis Logistic" in resp.get_data(as_text=True)
 
     page = client.get("/tickets/new").get_data(as_text=True)
     csrf = extract_csrf(page)
     with app.app_context():
-        dept_app = db.session.execute(
-            select(Department).where(Department.name == "Applicativi Gestionali")
-        ).scalar_one()
-        dept_app_id = dept_app.id
-        dept_reti_id = db.session.execute(
-            select(Department).where(Department.name == "Reti & Infrastruttura")
+        dept_log_id = db.session.execute(
+            select(Department).where(Department.name == "Logistica & Magazzino IT")
+        ).scalar_one().id
+        dept_cloud_id = db.session.execute(
+            select(Department).where(Department.name == "Infrastruttura Cloud")
         ).scalar_one().id
 
     resp_create = client.post(
         "/tickets/new",
         data={
-            "title": "Stampante rete ufficio bloccata",
-            "department_id": dept_app_id,
-            "description": "La stampante al piano 2 non risponde ai ping interni.",
+            "title": "Stampante etichette baia 3 bloccata",
+            "department_id": dept_log_id,
+            "description": "La stampante termica nella baia di carico 3 non riceve le code di stampa.",
             "csrf_token": csrf,
         },
         follow_redirects=True,
@@ -39,29 +40,29 @@ def test_tc_func_01_legitimate_ticket_lifecycle(app, client):
 
     with app.app_context():
         ticket = db.session.execute(
-            select(Ticket).where(Ticket.title == "Stampante rete ufficio bloccata")
+            select(Ticket).where(Ticket.title == "Stampante etichette baia 3 bloccata")
         ).scalar_one()
         ticket_id = ticket.id
 
-    # 2. Tecnico Aziendale Alpha smista al reparto Reti
-    login_as(client, "tecnico_alpha")
+    # 2. Tecnico Aziendale Neapolis Logistic smista al reparto Infrastruttura Cloud
+    login_as(client, "tech.neapolis")
     detail_html = client.get(f"/tickets/{ticket_id}").get_data(as_text=True)
     csrf = extract_csrf(detail_html)
     resp_route = client.post(
         f"/tickets/{ticket_id}/route",
-        data={"department_id": dept_reti_id, "csrf_token": csrf},
+        data={"department_id": dept_cloud_id, "csrf_token": csrf},
         follow_redirects=True,
     )
     assert resp_route.status_code == 200
-    assert "Reti &amp; Infrastruttura" in resp_route.get_data(as_text=True)
+    assert "Infrastruttura Cloud" in resp_route.get_data(as_text=True)
 
-    # 3. Tecnico di Reparto Reti commenta e chiude il ticket
-    login_as(client, "reparto_alpha_reti")
+    # 3. Tecnico di Reparto Infrastruttura Cloud commenta e chiude il ticket
+    login_as(client, "cloud.neapolis")
     detail_html = client.get(f"/tickets/{ticket_id}").get_data(as_text=True)
     csrf = extract_csrf(detail_html)
     resp_comment = client.post(
         f"/tickets/{ticket_id}/comments",
-        data={"body": "Riavviato print spooler, stampante ripristinata.", "csrf_token": csrf},
+        data={"body": "Riavviato print gateway sul nodo cloud, coda ripristinata.", "csrf_token": csrf},
         follow_redirects=True,
     )
     assert resp_comment.status_code == 200
@@ -86,18 +87,18 @@ def test_tc_func_01_legitimate_ticket_lifecycle(app, client):
 
 
 def test_tc_sec_01_cross_tenant_access_denied(client):
-    """TC-SEC-01 (Abuso Demo 1): Utente Azienda Beta non può leggere né modificare ticket Azienda Alpha."""
-    login_as(client, "cliente_beta1")
+    """TC-SEC-01 (Abuso Demo 1): Utente Vesuvio MedTech non può leggere né modificare ticket Neapolis Logistic."""
+    login_as(client, "l.ferrara")
 
-    # Elenco: non deve mai apparire il titolo del ticket #1 di Alpha
+    # Elenco: non deve mai apparire il titolo del ticket #1 di Neapolis Logistic
     list_html = client.get("/tickets").get_data(as_text=True)
-    assert "VPN aziendale lenta" not in list_html
-    assert "Aggiornamento certificato server Beta" in list_html
+    assert "Errore sincronizzazione lettori barcode" not in list_html
+    assert "Rinnovo certificato portale clinico" in list_html
 
     # Accesso diretto via URL (IDOR) -> 403 uniforme senza rivelare dettagli
     resp_get = client.get("/tickets/1")
     assert resp_get.status_code == 403
-    assert "VPN aziendale lenta" not in resp_get.get_data(as_text=True)
+    assert "Errore sincronizzazione lettori barcode" not in resp_get.get_data(as_text=True)
 
     # Tentativo commento e chiusura cross-tenant -> 403
     csrf = extract_csrf(client.get("/tickets/3").get_data(as_text=True))
@@ -113,8 +114,8 @@ def test_tc_sec_01_cross_tenant_access_denied(client):
 
 def test_tc_sec_02_intra_company_privilege_boundaries(client):
     """TC-SEC-02: Rispetto confini interni (Cliente su ticket altrui, Reparto errato, chiusura senza commento)."""
-    # Cliente Alpha 1 vede ticket #2 (di Cliente Alpha 2), ma NON può modificarlo/commentarlo/chiuderlo
-    login_as(client, "cliente_alpha1")
+    # d.covone vede ticket #2 (di m.esposito), ma NON può modificarlo/commentarlo/chiuderlo
+    login_as(client, "d.covone")
     resp_read = client.get("/tickets/2")
     assert resp_read.status_code == 200
     csrf = extract_csrf(resp_read.get_data(as_text=True))
@@ -125,19 +126,19 @@ def test_tc_sec_02_intra_company_privilege_boundaries(client):
     ).status_code == 403
     assert client.post("/tickets/2/close", data={"csrf_token": csrf}).status_code == 403
 
-    # Tecnico Reparto Applicativi NON può vedere il ticket #1 (assegnato al reparto Reti)
-    login_as(client, "reparto_alpha_app")
+    # Tecnico Reparto Logistica NON può vedere il ticket #1 (assegnato a Infrastruttura Cloud)
+    login_as(client, "logistica.neapolis")
     assert client.get("/tickets/1").status_code == 403
 
     # Tecnico Aziendale NON può chiudere il ticket #1 senza prima prenderlo in carico e commentare
-    login_as(client, "tecnico_alpha")
+    login_as(client, "tech.neapolis")
     csrf = extract_csrf(client.get("/tickets/1").get_data(as_text=True))
     assert client.post("/tickets/1/close", data={"csrf_token": csrf}).status_code == 403
 
 
 def test_tc_sec_03_stored_xss_neutralized_and_csp_present(client):
     """TC-SEC-03 (Abuso Demo 2): Payload <script> in un commento salvato e reso come testo innocuo + CSP."""
-    login_as(client, "cliente_alpha1")
+    login_as(client, "d.covone")
     csrf = extract_csrf(client.get("/tickets/1").get_data(as_text=True))
 
     xss_payload = "<script>alert('XSS')</script>"
@@ -149,10 +150,8 @@ def test_tc_sec_03_stored_xss_neutralized_and_csp_present(client):
     html = resp.get_data(as_text=True)
 
     assert resp.status_code == 200
-    # Lo script grezzo NON deve comparire come tag eseguibile, ma codificato come entità HTML
     assert xss_payload not in html
     assert "&lt;script&gt;alert(&#39;XSS&#39;)&lt;/script&gt;" in html
-    # Header difensivi Defense-in-Depth
     assert "script-src 'none'" in resp.headers.get("Content-Security-Policy", "")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("X-Frame-Options") == "DENY"
@@ -162,31 +161,26 @@ def test_tc_sec_04_sql_injection_blocked(client):
     """TC-SEC-04: Query parametrizzate neutralizzano SQL Injection su login e filtri."""
     resp = login_as(client, "' OR 1=1 --", "qualsiasi_password")
     assert "Credenziali non valide." in resp.get_data(as_text=True)
-    assert "Azienda Alpha" not in resp.get_data(as_text=True)
+    assert "Neapolis Logistic" not in resp.get_data(as_text=True)
 
     # Filtro stato manipolato
-    login_as(client, "cliente_alpha1")
+    login_as(client, "d.covone")
     resp_filter = client.get("/tickets?status=OPEN' OR '1'='1")
     assert resp_filter.status_code == 200
-    assert "Aggiornamento certificato server Beta" not in resp_filter.get_data(as_text=True)
+    assert "Rinnovo certificato portale clinico" not in resp_filter.get_data(as_text=True)
 
 
 def test_tc_sec_05_auth_hashing_session_timeout_and_ratelimit(app, client):
     """TC-SEC-05: Salt individuale Argon2id, cookie HttpOnly/SameSite, Idle Timeout TOCTOU e rate-limit."""
-    # 1. Stessa password -> due hash Argon2id diversi (salt individuale CSPRNG)
     h1 = hash_password("PasswordUguale2026!")
     h2 = hash_password("PasswordUguale2026!")
     assert h1.startswith("$argon2id$")
     assert h1 != h2
 
-    # 2. Cookie di sessione con HttpOnly e SameSite=Lax
-    resp_login = login_as(client, "cliente_alpha1")
-    set_cookie = resp_login.headers.get("Set-Cookie", "")
-    # Verifichiamo sul cookie della risposta precedente o tramite configurazione app
+    login_as(client, "d.covone")
     assert app.config["SESSION_COOKIE_HTTPONLY"] is True
     assert app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
 
-    # 3. Simulazione inattività > 15 minuti (TOCTOU) -> sessione revocata
     with app.app_context():
         active_sess = db.session.execute(select(UserSession)).scalar_one()
         active_sess.last_seen_at = utc_now() - timedelta(minutes=20)
@@ -198,48 +192,43 @@ def test_tc_sec_05_auth_hashing_session_timeout_and_ratelimit(app, client):
     with app.app_context():
         assert db.session.get(UserSession, sid).revoked is True
 
-    # 4. Rate-limiting dopo 5 errori -> 429 senza bloccare definitivamente l'account
     for _ in range(5):
-        login_as(client, "cliente_alpha1", "PasswordSbagliata!")
-    resp_6 = login_as(client, "cliente_alpha1", "PasswordSbagliata!")
+        login_as(client, "d.covone", "PasswordSbagliata!")
+    resp_6 = login_as(client, "d.covone", "PasswordSbagliata!")
     assert resp_6.status_code == 429
 
 
 def test_tc_sec_06_csrf_protection_enforced(client):
     """TC-SEC-06: Qualsiasi richiesta POST senza token CSRF viene respinta con HTTP 400."""
-    login_as(client, "cliente_alpha1")
+    login_as(client, "d.covone")
     resp = client.post("/tickets/1/comments", data={"body": "Tentativo senza token CSRF"})
     assert resp.status_code == 400
 
 
 def test_tc_reg_01_regression_cross_tenant_department_on_ticket_create(app, client):
-    """TC-REG-01 (Regression Test): Forzare un reparto di Azienda Beta in POST /tickets/new deve dare 403."""
-    login_as(client, "cliente_alpha1")
+    """TC-REG-01 (Regression Test): Forzare un reparto di Vesuvio MedTech in POST /tickets/new deve dare 403."""
+    login_as(client, "d.covone")
     csrf = extract_csrf(client.get("/tickets/new").get_data(as_text=True))
 
     with app.app_context():
-        beta_dept = db.session.execute(
-            select(Department).where(Department.name == "Sistemi & Server")
-        ).scalar_one()
-        beta_dept_id = beta_dept.id
+        medtech_dept_id = db.session.execute(
+            select(Department).where(Department.name == "Sicurezza & Dispositivi")
+        ).scalar_one().id
 
     resp = client.post(
         "/tickets/new",
         data={
-            "title": "Ticket manipolato verso reparto Beta",
-            "department_id": beta_dept_id,
-            "description": "Tentativo di associare un ticket Alpha a un reparto di Beta.",
+            "title": "Ticket manipolato verso reparto Vesuvio MedTech",
+            "department_id": medtech_dept_id,
+            "description": "Tentativo di associare un ticket Neapolis Logistic a un reparto di Vesuvio MedTech.",
             "csrf_token": csrf,
         },
     )
     assert resp.status_code == 403
 
-    assert resp.status_code == 403
-def test_tc_sec_07_audit_log_sha256_hash_chain_tamper_detection():
-    """Verifica integrità della catena SHA-256 dei log e rilevamento manomissioni."""
-    import copy
-    from app.audit import log_security_event, verify_audit_chain
 
+def test_tc_sec_07_audit_log_sha256_hash_chain_tamper_detection():
+    """TC-SEC-07: Verifica integrità della catena SHA-256 dei log e rilevamento manomissioni."""
     e1 = log_security_event("AUTH_LOGIN", "PERMIT", user_id=1, company_id=1, role="CLIENT")
     e2 = log_security_event("ACS_READ_TICKET", "DENY", user_id=1, company_id=1, resource="ticket:99")
     e3 = log_security_event("ACS_CLOSE_TICKET", "PERMIT", user_id=1, company_id=1, resource="ticket:1")
@@ -250,10 +239,8 @@ def test_tc_sec_07_audit_log_sha256_hash_chain_tamper_detection():
     assert e3["prev_hash"] == e2["entry_hash"]
     assert verify_audit_chain(chain) is True
 
-    # Manomissione di un campo (es. un attaccante prova a cambiare DENY in PERMIT)
     tampered = copy.deepcopy(chain)
     tampered[1]["decision"] = "PERMIT"
     assert verify_audit_chain(tampered) is False
 
-    # Cancellazione della riga centrale dalla sequenza
     assert verify_audit_chain([e1, e3]) is False
