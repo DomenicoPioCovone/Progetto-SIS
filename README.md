@@ -1,15 +1,15 @@
 # ParthenopeDesk — Help Desk Multi-Azienda (Sicurezza dei Sistemi Informatici)
 ![DevSecOps CI](https://github.com/DomenicoPioCovone/Progetto-SIS/actions/workflows/devsecops.yml/badge.svg)
 
-Piattaforma web di assistenza tecnica condivisa da più aziende (**multi-tenant**), progettata e sviluppata seguendo il ciclo **Microsoft SDL** (modello PDCA), il framework **OWASP Secure Coding Practices** e la tassonomia del rischio **FITNESS**.
+Piattaforma web di assistenza tecnica condivisa da più aziende (**multi-tenant**), progettata e sviluppata seguendo il ciclo **Microsoft SDL** (modello PDCA), il framework **OWASP Secure Coding Practices** e la tassonomia del rischio .
 
 ---
 
 ## 1. Preparazione del Gruppo e Governance SDL
 
-Progetto sviluppato da un team di **2 studenti**:
-- **Domenico Pio Covone** *(Security Architect & Backend Lead)*: specifica requisiti MoSCoW, Use/Misuse Cases, DFD/STRIDE, motore autorizzativo centralizzato PEP/PDP (`app/policy_engine.py`), autenticazione Argon2id/sessioni, logica ticket e Audit Logging con catena hash `SHA-256`.
-- **Salvatore Prevete** *(DevSecOps, DB & QA Lead)*: schema PostgreSQL e dati sintetici (`app/seed.py`), interfaccia HTML5/CSS3/Jinja2, containerizzazione hardened Docker/Compose (`cgroups`, `healthcheck`), suite `pytest` (inclusi test di regressione), scansioni `Bandit`/`pip-audit`/`Trivy`/`OWASP ZAP` e procedura di Incident Response.
+Progetto sviluppato da un team di **2 studenti**: Domenico Pio Covone & Salvatore Prevete
+- *(Security Architect & Backend Lead)*: specifica requisiti MoSCoW, Use/Misuse Cases, DFD/STRIDE, motore autorizzativo centralizzato PEP/PDP (`app/policy_engine.py`), autenticazione Argon2id/sessioni, logica ticket e Audit Logging con catena hash `SHA-256`.
+- *(DevSecOps, DB & QA Lead)*: schema PostgreSQL e dati sintetici (`app/seed.py`), interfaccia HTML5/CSS3/Jinja2, containerizzazione hardened Docker/Compose (`cgroups`, `healthcheck`), suite `pytest` (inclusi test di regressione), scansioni `Bandit`/`pip-audit`/`Trivy`/`OWASP ZAP` e procedura di Incident Response.
 
 ### Bug Bar (Criteri di Blocco per la Final Security Review)
 - **Critical / High (Bloccanti):** accesso/modifica cross-tenant (IDOR), XSS eseguibile, SQL Injection, credenziali hardcoded o nei log, assenza CSRF, container `root`/`--privileged`, warning Bandit High o CVE risolvibili in `pip-audit`/`Trivy`.
