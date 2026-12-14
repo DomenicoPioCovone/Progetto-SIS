@@ -13,7 +13,7 @@
 
   <!-- System Boundary (stile Slide 34) -->
   <rect x="178" y="24" width="978" height="538" fill="#ffffff" stroke="#222222" stroke-width="1.6"/>
-  <text x="667" y="48" text-anchor="middle" font-size="15" font-weight="bold" fill="#111111">Help Desk Multi-Azienda — Misuse Case &amp; Mitigation Diagram</text>
+  <text x="667" y="48" text-anchor="middle" font-size="15" font-weight="bold" fill="#111111">ParthenopeDesk — Misuse Case &amp; Mitigation Diagram</text>
 
   <!-- Intestazioni delle 3 colonne interne -->
   <text x="315" y="76" text-anchor="middle" font-size="12" font-weight="bold" fill="#555555">Use Cases (Legittimi)</text>

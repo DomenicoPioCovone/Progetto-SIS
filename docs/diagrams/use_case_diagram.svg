@@ -15,7 +15,7 @@
 
   <!-- System Boundary -->
   <rect x="195" y="42" width="785" height="584" fill="#fcfcfc" stroke="#888888" stroke-width="1.4"/>
-  <text x="588" y="66" text-anchor="middle" font-size="14" font-weight="bold" fill="#222222">System Boundary: Help Desk Multi-Azienda</text>
+  <text x="588" y="66" text-anchor="middle" font-size="14" font-weight="bold" fill="#222222">System Boundary: ParthenopeDesk</text>
 
   <!-- ================= ATTORI (sinistra) ================= -->
   <!-- Cliente -->

@@ -9,7 +9,7 @@
   <rect width="1100" height="630" fill="#ffffff"/>
 
   <!-- Titolo -->
-  <text x="550" y="34" text-anchor="middle" font-size="17" font-weight="bold" fill="#111111">Data Flow Diagram (DFD) &amp; Trust Boundaries — Help Desk Multi-Azienda</text>
+  <text x="550" y="34" text-anchor="middle" font-size="17" font-weight="bold" fill="#111111">Data Flow Diagram (DFD) &amp; Trust Boundaries — ParthenopeDesk</text>
 
   <!-- ================= TRUST BOUNDARY 1 (Container Web) ================= -->
   <rect x="345" y="60" width="315" height="445" rx="8" fill="#fff9f9" stroke="#dc2626" stroke-width="2" stroke-dasharray="8,5"/>
