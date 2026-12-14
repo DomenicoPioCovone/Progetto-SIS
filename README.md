@@ -80,6 +80,11 @@ L'applicazione è suddivisa in **2 container Docker** su una rete bridge privata
 - **`helpdesk-db`** (`postgres:16-alpine`, Named Volume `pg_data`, `mem_limit: 512m`, `cpus: 0.50`, `pids_limit: 100`): **porta `5432` non esposta sull'host**, raggiungibile solo da `helpdesk-web`.
 
 Applicando **ASR**, sono stati eliminati pannello Admin, upload file, debug mode, porte superflue e JavaScript client-side.
+#### Sicurezza della Memoria e Binary Hardening (Defense-in-Depth)
+L'adozione di **Python** (linguaggio *memory-safe*) previene a livello applicativo vulnerabilità di **Buffer Overflow** e corruzione dello stack, mentre la serializzazione strutturata `json.dumps()` e le query parametrizzate evitano vulnerabilità di *Format String* sull'input utente. Per i componenti nativi sottostanti scritti in C (interprete CPython, `OpenSSL`, `argon2-cffi`, `PostgreSQL` e librerie Debian), la difesa si basa su tre livelli:
+- **Hardening OS/Compilatore:** binari compilati su Debian con protezioni standard (**Stack Canaries**, **NX**, **ASLR/PIE** e **RELRO** contro la sovrascrittura della tabella GOT).
+- **Patching continuo:** scansioni SCA/Container (`pip-audit`, `Trivy`) con aggiornamento delle librerie C vulnerabili nel `Dockerfile`.
+- **Contenimento post-exploitation:** esecuzione non-root (`USER 1001`), filesystem `read_only`, `tmpfs /tmp:noexec`, `cap_drop: ALL` e `no-new-privileges:true` per mitigare l'eventuale esecuzione di codice arbitrario/shellcode.
 
 ### Data Flow Diagram (DFD) e Trust Boundaries
 ![Data Flow Diagram e Trust Boundaries](docs/diagrams/dfd_diagram.svg)
